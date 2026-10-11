@@ -51,8 +51,8 @@ Echo "Student salary: $salary <br>";
 
 // echo var_dump($student_number);
 
-Echo "Student Number:", var_dump($student_number), "<br>";
-Echo "Student name:", var_dump($name), "<br>";
-Echo "Student single:", var_dump($single), "<br>";
-Echo "Student salary:", var_dump($salary), "<br>";
+Echo "Student Number:", 'var_dump($student_number)', "<br>";
+Echo "Student name:", 'var_dump($name)', "<br>";
+Echo "Student single:", 'var_dump($single)', "<br>";
+Echo "Student salary:", 'var_dump($salary)', "<br>";
 ?>
