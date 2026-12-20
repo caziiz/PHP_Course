@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container py-4">
+    <h2 class="mb-4">Student Management</h2>
+
+    <!-- Form -->
+    <div class="card mb-4">
+      <div class="card-header fw-bold">Student Information</div>
+      <div class="card-body">
+        <form id="studentForm">
+          <input type="hidden" name="id" id="id">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <input type="text" name="fullname" id="fullname" class="form-control" placeholder="Fullname">
+            </div>
+            <div class="col-md-6">
+              <input type="email" name="email" id="email" class="form-control" placeholder="Email">
+            </div>
+            <div class="col-md-6">
+              <input type="text" name="place_of_birth" id="place_of_birth" class="form-control" placeholder="Place of Birth">
+            </div>
+            <div class="col-md-3">
+              <select name="gender" id="gender" class="form-select">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select name="faculty" id="faculty" class="form-select">
+                <option>Computer Science</option>
+                <option>Engineering</option>
+                <option>Medicine</option>
+                <option>Business</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <textarea name="comment" id="comment" class="form-control" rows="3" placeholder="Comment"></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-header fw-bold">Students List</div>
+      <div class="card-body table-responsive">
+        <table id="studentsTable" class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Fullname</th> <th>Email</th> <th>Place of Birth</th>
+              <th>Gender</th> <th>Faculty</th> <th>Comment</th> <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // Load all students
+    function loadStudents() {
+      $.post('students.php', { action: 'readAll' }, function (res) {
+        let rows = '';
+        if (res.status) {
+          res.data.forEach(function (s) {
+            rows += `<tr>
+              <td>${s.fullname}</td> <td>${s.email}</td> <td>${s.place_of_birth}</td>
+              <td>${s.gender}</td> <td>${s.faculty}</td> <td>${s.comment}</td>
+              <td>
+                <button class="edit btn btn-warning btn-sm" data-id="${s.id}">Edit</button>
+                <button class="delete btn btn-danger btn-sm" data-id="${s.id}">Delete</button>
+              </td>
+            </tr>`;
+          });
+        }
+        $('#studentsTable tbody').html(rows);
+      }, 'json');
+    }
+
+    loadStudents();   // run when the page opens
+
+    // Save a student (create / update)
+    $('#studentForm').submit(function (e) {
+      e.preventDefault();                       // stop page reload
+
+      let action = $('#id').val() ? 'updateStudent' : 'createStudent';
+      let data = $(this).serialize() + '&action=' + action;
+
+      $.post('students.php', data, function (res) {
+        alert(res.message);
+        if (res.status) {
+          $('#studentForm')[0].reset();
+          $('#id').val('');
+          loadStudents();                       // refresh the table
+        }
+      }, 'json');
+    });
+
+    // Edit: load one student into the form
+    $(document).on('click', '.edit', function () {
+      $.post('students.php', { action: 'readOne', id: $(this).data('id') }, function (res) {
+        if (!res.status) return alert(res.message);
+        let s = res.data;
+        $('#id').val(s.id);            $('#fullname').val(s.fullname);
+        $('#email').val(s.email);      $('#place_of_birth').val(s.place_of_birth);
+        $('#gender').val(s.gender);    $('#faculty').val(s.faculty);
+        $('#comment').val(s.comment);
+      }, 'json');
+    });
+
+    // Delete a student
+    $(document).on('click', '.delete', function () {
+      if (!confirm('Delete this student?')) return;
+      $.post('students.php', { action: 'deleteStudent', id: $(this).data('id') }, function (res) {
+        alert(res.message);
+        if (res.status) loadStudents();
+      }, 'json');
+    });
+  </script>
+</body>
+</html>

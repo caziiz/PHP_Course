@@ -1,33 +1,27 @@
-<?php
-// Step 1: array of 10 countries and their capitals
-$countries = [
-    "Somalia"  => "Mogadishu",
-    "Kenya"    => "Nairobi",
-    "Ethiopia" => "Addis Ababa",
-    "Egypt"    => "Cairo",
-    "Nigeria"  => "Abuja",
-    "France"   => "Paris",
-    "Germany"  => "Berlin",
-    "Japan"    => "Tokyo",
-    "Brazil"   => "Brasilia",
-    "Canada"   => "Ottawa",
-];
 
-// Step 2: one function, 1 parameter, returns the capital
-function getCapital($country) {
-    global $countries;
-    if (array_key_exists($country, $countries)) {
-        return $countries[$country];
-    }
-    return "Not found";
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="text" id="name">
+    <br>
+    <button class="btn">Click me</button>
+    <p id="display"></p>
 
-// Step 3: display one capital using the function
-echo "The capital of Somalia is " . getCapital("France") . "<br><br>";
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-// Step 4: display all countries and capitals
-echo "<h3>All countries and capitals</h3>";
-foreach ($countries as $country => $capital) {
-    echo "$country - $capital<br>";
-}
-?>
+    <script>
+        $(".btn").click(function(){
+
+            let name = $("#name").val();
+
+            $("#display").text("Hello " + name);
+
+        });
+    </script>
+</body>
+</html>
